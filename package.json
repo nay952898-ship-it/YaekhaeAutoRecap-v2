@@ -1,0 +1,14 @@
+{
+  "name": "yaekhae-recaps-studio-pro",
+  "version": "3.0.0",
+  "description": "Yaekhae Recaps Studio (ice ai) - Professional Burmese Movie Recap App",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Ready in www/'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

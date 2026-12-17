@@ -1,0 +1,8 @@
+{
+  "appId": "com.yaekhae.recapsstudiopro",
+  "appName": "Yaekhae Recaps Studio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

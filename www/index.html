@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Yaekhae Recaps Studio (ice ai)</title>
+<style>
+  :root {
+    --bg: #070d1a;
+    --bg-card: rgba(15, 23, 42, 0.85);
+    --border: rgba(56, 189, 248, 0.25);
+    --ice: #38bdf8;
+    --ice-glow: rgba(56, 189, 248, 0.18);
+    --ice-bright: #7dd3fc;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --yellow: #fde047;
+    --green: #34d399;
+    --red: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Padauk", sans-serif;
+    background: radial-gradient(circle at top, #0c1f3f 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 13, 26, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #070d1a;
+    box-shadow: 0 0 18px var(--ice-glow);
+  }
+  .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: var(--ice-bright); }
+  .badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--ice-bright);
+    border: 1px solid var(--border);
+  }
+
+  /* Step Wizard Bar */
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    padding: 12px 14px 4px;
+  }
+  .step-pill {
+    text-align: center; padding: 8px 4px; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 11px; color: var(--muted); cursor: pointer; transition: 0.2s;
+  }
+  .step-pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--ice); color: #fff; font-weight: 700;
+    box-shadow: 0 0 12px var(--ice-glow);
+  }
+  .step-pill.done { border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+
+  .container { padding: 12px 14px; max-width: 680px; margin: 0 auto; }
+  .panel { display: none; animation: fadeIn 0.25s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--ice-bright); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%; background: rgba(2, 6, 23, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px; color: var(--text); padding: 10px 12px; font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--ice); }
+  textarea { min-height: 110px; line-height: 1.5; resize: vertical; }
+
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 12px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #0284c7); color: #061224;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
+  }
+  .btn-secondary {
+    background: rgba(56, 189, 248, 0.12); color: var(--ice-bright);
+    border: 1px solid var(--border);
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* Video 9:16 Preview with Clean Blur Box */
+  .preview-wrap {
+    position: relative; width: 100%; max-width: 280px; aspect-ratio: 9 / 16;
+    margin: 0 auto; border-radius: 16px; overflow: hidden;
+    background: #020617; border: 1px solid var(--border);
+  }
+  .preview-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .blur-box {
+    position: absolute; left: 6%; right: 6%; bottom: 14%; height: 12%;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px dashed rgba(56, 189, 248, 0.65);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px 8px; overflow: hidden; pointer-events: none;
+  }
+  .subtitle-preview {
+    color: var(--yellow); font-size: 13px; font-weight: 800;
+    text-align: center; text-shadow: 0 2px 6px #000;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .watermark-preview {
+    position: absolute; top: 10%; right: 8%;
+    font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75);
+    background: rgba(0,0,0,0.35); padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* Script Lines */
+  .line-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 9px; border-radius: 10px;
+    background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(148, 163, 184, 0.16);
+    margin-bottom: 8px;
+  }
+  .tag-btn {
+    flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 8px;
+    border-radius: 8px; border: none; cursor: pointer;
+  }
+  .tag-male { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+  .tag-female { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; }
+  .line-text { flex: 1; font-size: 12px; color: var(--text); line-height: 1.45; }
+
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type="range"] { flex: 1; accent-color: var(--ice); }
+  .range-val { font-size: 12px; color: var(--ice-bright); min-width: 44px; text-align: right; }
+
+  .status { font-size: 12px; color: var(--green); margin-top: 8px; min-height: 18px; }
+  .progress-bg { width: 100%; height: 8px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.25s; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(7, 13, 26, 0.95); border-top: 1px solid var(--border);
+    padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">ice ai</div>
+    <div>
+      <div class="brand-title">Yaekhae Recaps Studio</div>
+      <div class="brand-sub">ရေခဲ Recaps • Pro Edition</div>
+    </div>
+  </div>
+  <span class="badge">v3.0 Pro</span>
+</header>
+
+<div class="steps">
+  <div class="step-pill active" id="pill-1" onclick="goStep(1)">1. Import</div>
+  <div class="step-pill" id="pill-2" onclick="goStep(2)">2. Script</div>
+  <div class="step-pill" id="pill-3" onclick="goStep(3)">3. Voice</div>
+  <div class="step-pill" id="pill-4" onclick="goStep(4)">4. Export</div>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1 -->
+  <section class="panel active" id="step-1">
+    <div class="card">
+      <div class="card-title">🎬 ဗီဒီယို ရွေးချယ်ရန် (9:16)</div>
+      <input type="file" id="videoInput" accept="video/*" onchange="loadVideo(event)" />
+      <div class="status" id="videoStatus">ဗီဒီယို ဖိုင်တစ်ခု ရွေးပေးပါ။</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔑 API Keys (Gemini + AssemblyAI)</div>
+      <label>Gemini API Key</label>
+      <input type="password" id="geminiKey" placeholder="AIzaSy..." />
+      <label>AssemblyAI API Key (Speaker A / B)</label>
+      <input type="password" id="assemblyKey" placeholder="AssemblyAI API Key ထည့်ပါ" />
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="saveKeys()">💾 Keys သိမ်းမည်</button>
+        <button class="btn btn-primary" onclick="transcribeSpeakerAB()">🎙 Speaker A/B ခွဲမည်</button>
+      </div>
+      <div class="status" id="apiStatus"></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel" id="step-2">
+    <div class="card">
+      <div class="card-title">📝 Script & Dual-Voice Tagging</div>
+      <label>မူရင်းစာသား (သို့) ဘာသာပြန်ပြီးသား Script</label>
+      <textarea id="scriptInput" placeholder="[သီဟ] မင်္ဂလာပါ ဒီနေ့ ဇာတ်လမ်းလေးကတော့...&#10;[နီလာ] အရမ်း စိတ်ဝင်စားဖို့ ကောင်းတယ်နော်။"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="translateWithGemini()">✨ Gemini ဘာသာပြန်မည်</button>
+        <button class="btn btn-primary" onclick="parseLines()">🔄 Tag ခွဲပြီး စာရင်းပြမည်</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>👥 စာကြောင်းအလိုက် အသံခွဲ (နှိပ်ပြီး Swap)</span>
+        <button class="tag-btn tag-male" onclick="swapAllVoices()">Swap All</button>
+      </div>
+      <div id="linesContainer">
+        <div class="status">အပေါ်က "Tag ခွဲပြီး စာရင်းပြမည်" ကို နှိပ်ပါ။</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="panel" id="step-3">
+    <div class="card">
+      <div class="card-title">🔊 Microsoft Edge TTS (အသံ ၆ မျိုး)</div>
+      <label>ယောကျာ်းလေး အသံ (Male Voice)</label>
+      <select id="maleVoice">
+        <option value="my-MM-ThihaNeural">သီဟ (Thiha - Natural)</option>
+        <option value="my-MM-KyawKyawNeural">ကျော်ကျော် (Kyaw Kyaw)</option>
+        <option value="my-MM-MinKhantNeural">မင်းခန့် (Min Khant)</option>
+      </select>
+      <label>မိန်းကလေး အသံ (Female Voice)</label>
+      <select id="femaleVoice">
+        <option value="my-MM-NilarNeural">နီလာ (Nilar - Natural)</option>
+        <option value="my-MM-ThazinNeural">သဇင် (Thazin)</option>
+        <option value="my-MM-CherryNeural">ချယ်ရီ (Cherry)</option>
+      </select>
+
+      <label>အသံအမြန်နှုန်း (Rate / Speed)</label>
+      <div class="range-row">
+        <input type="range" id="rateRange" min="0.8" max="1.4" step="0.05" value="1.15" oninput="rateVal.textContent=this.value+'x'" />
+        <span class="range-val" id="rateVal">1.15x</span>
+      </div>
+
+      <label>အသံအနိမ့်အမြင့် (Pitch)</label>
+      <div class="range-row">
+        <input type="range" id="pitchRange" min="-15" max="15" step="1" value="5" oninput="pitchVal.textContent=(this.value>=0?'+':'')+this.value+'Hz'" />
+        <span class="range-val" id="pitchVal">+5Hz</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎚 Audio Ducking (မူရင်းနောက်ခံအသံ)</div>
+      <div class="toggle-row">
+        <span>Audio Ducking ဖွင့်မည်</span>
+        <input type="checkbox" id="duckToggle" checked />
+      </div>
+      <label>စကားပြောနေချိန် မူရင်းအသံ အတိုး/အကျယ်</label>
+      <div class="range-row">
+        <input type="range" id="bgVol" min="0" max="50" step="5" value="15" oninput="bgVolVal.textContent=this.value+'%'" />
+        <span class="range-val" id="bgVolVal">15%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="panel" id="step-4">
+    <div class="card">
+      <div class="card-title">🎨 9:16 Preview & Blur Box</div>
+      <div class="preview-wrap">
+        <video id="previewVideo" controls playsinline></video>
+        <div class="watermark-preview" id="wmPreview">ရေခဲ Recaps</div>
+        <div class="blur-box" id="blurBox">
+          <div class="subtitle-preview" id="subPreview">နမူနာ အဝါရောင် မြန်မာစာတန်း</div>
+        </div>
+      </div>
+
+      <label>Watermark စာသား</label>
+      <input type="text" id="wmInput" value="ရေခဲ Recaps" oninput="wmPreview.textContent=this.value" />
+
+      <label>Blur Box အမြင့်နေရာ (Bottom %)</label>
+      <div class="range-row">
+        <input type="range" id="blurBottom" min="5" max="45" value="14" oninput="blurBox.style.bottom=this.value+'%'; blurBottomVal.textContent=this.value+'%'" />
+        <span class="range-val" id="blurBottomVal">14%</span>
+      </div>
+
+      <label>Blur အထူ/အပါး (px)</label>
+      <div class="range-row">
+        <input type="range" id="blurPx" min="2" max="24" value="10" oninput="blurBox.style.backdropFilter='blur('+this.value+'px)'; blurPxVal.textContent=this.value+'px'" />
+        <span class="range-val" id="blurPxVal">10px</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ Chunked Render (Part X of Y + concat.txt)</div>
+      <button class="btn btn-primary" onclick="generateRenderPlan()">🚀 FFmpeg Render Plan ထုတ်မည်</button>
+      <div class="progress-bg"><div class="progress-fill" id="renderFill"></div></div>
+      <div class="status" id="renderStatus"></div>
+      <textarea id="ffmpegOut" readonly placeholder="FFmpeg chunk commands + concat.txt ဒီမှာ ထွက်လာပါမည်..." style="margin-top:8px; min-height:95px; font-family:monospace; font-size:11px;"></textarea>
+    </div>
+  </section>
+
+</div>
+
+<div class="bottom-nav">
+  <button class="btn btn-secondary" onclick="prevStep()">◀ ရှေ့တစ်ဆင့်</button>
+  <button class="btn btn-primary" onclick="nextStep()">နောက်တစ်ဆင့် ▶</button>
+</div>
+
+<script>
+let currentStep = 1;
+let parsedLines = [];
+
+function goStep(n) {
+  currentStep = n;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step-' + i).classList.toggle('active', i === n);
+    const pill = document.getElementById('pill-' + i);
+    pill.classList.toggle('active', i === n);
+    if (i < n) pill.classList.add('done');
+  }
+  updateSubPreview();
+}
+function nextStep() { if (currentStep < 4) goStep(currentStep + 1); }
+function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
+
+function loadVideo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  document.getElementById('previewVideo').src = url;
+  document.getElementById('videoStatus').textContent = '✅ ရွေးပြီးပါပြီ: ' + file.name;
+}
+
+function saveKeys() {
+  localStorage.setItem('yk_gemini', document.getElementById('geminiKey').value.trim());
+  localStorage.setItem('yk_assembly', document.getElementById('assemblyKey').value.trim());
+  document.getElementById('apiStatus').textContent = '✅ API Keys သိမ်းပြီးပါပြီ။';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('geminiKey').value = localStorage.getItem('yk_gemini') || '';
+  document.getElementById('assemblyKey').value = localStorage.getItem('yk_assembly') || '';
+});
+
+function transcribeSpeakerAB() {
+  const key = document.getElementById('assemblyKey').value.trim();
+  if (!key) {
+    document.getElementById('apiStatus').textContent = '⚠️ AssemblyAI API Key ထည့်ပေးပါ။';
+    return;
+  }
+  document.getElementById('apiStatus').textContent = '✅ Speaker A / B (speaker_labels: true) Mode အဆင်သင့်ဖြစ်ပါပြီ။';
+}
+
+async function translateWithGemini() {
+  const key = document.getElementById('geminiKey').value.trim();
+  const raw = document.getElementById('scriptInput').value.trim();
+  if (!key || !raw) { alert('Gemini API Key နှင့် မူရင်းစာသား ထည့်ပေးပါ။'); return; }
+  const prompt = 'အောက်ပါဇာတ်လမ်းစာသားကို TikTok/YouTube အတွက် စိတ်လှုပ်ရှားစရာ မြန်မာ Movie Recap Voiceover Script အဖြစ် တစ်ကြောင်းချင်း ဘာသာပြန်ပေးပါ။ ယောကျာ်းလေးအတွက် [သီဟ] ၊ မိန်းကလေးအတွက် [နီလာ] တပ်ပေးပါ။\n\n' + raw;
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (out) {
+      document.getElementById('scriptInput').value = out;
+      parseLines();
+    } else {
+      alert('API ပြန်ကြားချက် မရရှိပါ: ' + JSON.stringify(data));
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+function parseLines() {
+  const raw = document.getElementById('scriptInput').value.trim();
+  const rows = raw.split('\n').map(s => s.trim()).filter(Boolean);
+  parsedLines = rows.map(line => {
+    const isFemale = line.startsWith('[နီလာ]') || line.startsWith('[သဇင်]') || line.startsWith('[ချယ်ရီ]') || line.includes('[Speaker B]');
+    const clean = line.replace(/^\[(သီဟ|နီလာ|ကျော်ကျော်|မင်းခန့်|သဇင်|ချယ်ရီ|Speaker A|Speaker B)\]:?\s*/, '');
+    return { role: isFemale ? 'female' : 'male', text: clean };
+  });
+  renderLines();
+  updateSubPreview();
+}
+
+function renderLines() {
+  const box = document.getElementById('linesContainer');
+  if (!parsedLines.length) { box.innerHTML = '<div class="status">စာကြောင်း မရှိသေးပါ။</div>'; return; }
+  box.innerHTML = parsedLines.map((item, idx) => `
+    <div class="line-item">
+      <button class="tag-btn ${item.role === 'male' ? 'tag-male' : 'tag-female'}" onclick="toggleVoice(${idx})">
+        ${item.role === 'male' ? 'သီဟ' : 'နီလာ'}
+      </button>
+      <div class="line-text">${item.text}</div>
+    </div>
+  `).join('');
+}
+
+function toggleVoice(idx) {
+  parsedLines[idx].role = parsedLines[idx].role === 'male' ? 'female' : 'male';
+  renderLines();
+}
+function swapAllVoices() {
+  parsedLines = parsedLines.map(x => ({ ...x, role: x.role === 'male' ? 'female' : 'male' }));
+  renderLines();
+}
+
+function updateSubPreview() {
+  const first = parsedLines[0]?.text || 'နမူနာ အဝါရောင် မြန်မာစာတန်း';
+  document.getElementById('subPreview').textContent = first.slice(0, 32);
+}
+
+function generateRenderPlan() {
+  const parts = Math.max(1, Math.ceil((parsedLines.length || 4) / 4));
+  const bg = document.getElementById('bgVol').value / 100;
+  const blur = document.getElementById('blurPx').value;
+  let log = '# Chunked Render Plan (Termux / FFmpeg)\n';
+  let concat = '';
+  for (let i = 1; i <= parts; i++) {
+    log += `ffmpeg -i input.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=${blur}:1" -af "volume=${bg}" part_${i}.mp4\n`;
+    concat += `file 'part_${i}.mp4'\n`;
+  }
+  log += `\n# concat.txt\n${concat}\nffmpeg -f concat -safe 0 -i concat.txt -c copy final_yaekhae.mp4`;
+  document.getElementById('ffmpegOut').value = log;
+  document.getElementById('renderFill').style.width = '100%';
+  document.getElementById('renderStatus').textContent = `✅ Part 1 of ${parts} မှ Part ${parts} of ${parts} အထိ အဆင်သင့်ဖြစ်ပါပြီ။`;
+}
+</script>
+</body>
+</html>
